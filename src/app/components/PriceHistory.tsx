@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import type { Bar } from "@/lib/watchlist";
 import LineChart from "./LineChart";
-import { fmt, signArrow, signColor } from "./chartUtils";
+import Alert from "./Alert";
+import { fmt, signArrow, signChip, signColor } from "./chartUtils";
 
 const RANGES = [
   { key: "1M", label: "1個月", months: 1 },
@@ -29,30 +30,27 @@ export default function PriceHistory({ name, bars, error }: { name: string; bars
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-lg font-medium text-[var(--text-primary)]">{name}・收盤價走勢</h2>
+          <p className="eyebrow">Price history</p>
+          <h2 className="mt-1 text-xl font-semibold tracking-tight text-[var(--text-primary)]">{name}・收盤價走勢</h2>
           {rangeChange !== null && (
-            <p className="text-sm text-[var(--text-secondary)]">
-              區間漲跌{" "}
-              <span className={`font-medium tabular-nums ${signColor(rangeChange)}`}>
+            <p className="mt-2 flex items-center gap-2 text-sm text-[var(--text-secondary)]">
+              區間漲跌
+              <span className={`text-xs tabular-nums ${signChip(rangeChange)}`}>
                 {signArrow(rangeChange)} {fmt(Math.abs(rangeChange))}%
               </span>
             </p>
           )}
         </div>
-        <div className="flex gap-1 rounded-lg bg-[var(--grid)] p-1" role="tablist" aria-label="時間區間">
+        <div className="seg" role="tablist" aria-label="時間區間">
           {RANGES.map((r) => (
             <button
               key={r.key}
               role="tab"
               aria-selected={range === r.key}
               onClick={() => setRange(r.key)}
-              className={`rounded-md px-3 py-1 text-sm transition-colors ${
-                range === r.key
-                  ? "bg-[var(--surface-1)] font-medium text-[var(--text-primary)] shadow-sm"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              }`}
+              className="seg-btn"
             >
               {r.label}
             </button>
@@ -61,12 +59,13 @@ export default function PriceHistory({ name, bars, error }: { name: string; bars
       </div>
 
       {error ? (
-        <p className="text-sm text-[var(--down)]">⚠ {error}</p>
+        <Alert>{error}</Alert>
       ) : !bars ? (
-        <div className="h-72 animate-pulse rounded-lg bg-[var(--grid)]" />
+        <div className="skeleton h-80" />
       ) : (
         <>
           <LineChart
+            height={380}
             points={shown.map((d) => ({ date: d.date, value: d.close }))}
             ariaLabel={`${name}收盤價走勢，${shown[0]?.date} 至 ${shown[shown.length - 1]?.date}`}
             renderTooltip={(i) => {
@@ -84,14 +83,14 @@ export default function PriceHistory({ name, bars, error }: { name: string; bars
           />
           <button
             onClick={() => setShowTable((s) => !s)}
-            className="mt-3 text-sm text-[var(--text-secondary)] underline-offset-2 hover:underline"
+            className="mt-4 inline-flex items-center gap-1 rounded-full border border-[var(--line)] px-3 py-1 text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
           >
             {showTable ? "隱藏" : "顯示"}資料表
           </button>
           {showTable && (
-            <div className="mt-3 max-h-80 overflow-auto rounded-lg border border-[var(--grid)]">
+            <div className="mt-3 max-h-80 overflow-auto rounded-xl border border-[var(--line)]">
               <table className="w-full text-sm tabular-nums">
-                <thead className="sticky top-0 bg-[var(--surface-1)] text-[var(--text-secondary)]">
+                <thead className="sticky top-0 bg-[var(--surface-2)] text-xs text-[var(--text-tertiary)]">
                   <tr>
                     {["日期", "開盤", "最高", "最低", "收盤", "漲跌", "成交量(張)"].map((h) => (
                       <th key={h} className="px-3 py-2 text-right font-normal first:text-left">{h}</th>
@@ -100,7 +99,7 @@ export default function PriceHistory({ name, bars, error }: { name: string; bars
                 </thead>
                 <tbody className="text-[var(--text-primary)]">
                   {[...shown].reverse().map((d) => (
-                    <tr key={d.date} className="border-t border-[var(--grid)]">
+                    <tr key={d.date} className="border-t border-[var(--line)] transition-colors hover:bg-[var(--surface-2)]">
                       <td className="px-3 py-1.5">{d.date}</td>
                       <td className="px-3 py-1.5 text-right">{fmt(d.open)}</td>
                       <td className="px-3 py-1.5 text-right">{fmt(d.high)}</td>

@@ -28,4 +28,7 @@ export function monthTicks(dates: string[]): number[] {
 export const signColor = (n: number) =>
   n > 0 ? "text-[var(--up)]" : n < 0 ? "text-[var(--down)]" : "text-[var(--text-secondary)]";
 
-export const signArrow = (n: number) => (n > 0 ? "▲" : n < 0 ? "▼" : "－");
+/** 漲跌標籤（淡底色膠囊）的 class，樣式定義在 globals.css */
+export const signChip = (n: number) => (n > 0 ? "chip-up" : n < 0 ? "chip-down" : "chip-flat");
+
+export const signArrow =(n: number) => (n > 0 ? "▲" : n < 0 ? "▼" : "－");

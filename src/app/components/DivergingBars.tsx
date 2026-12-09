@@ -71,14 +71,14 @@ export default function DivergingBars({ dates, values, height = 220, renderToolt
       >
         {geo.yTicks.map((t) => (
           <g key={t}>
-            <line x1={PAD.left} x2={W - PAD.right} y1={geo.y(t)} y2={geo.y(t)} stroke={t === 0 ? "var(--text-secondary)" : "var(--grid)"} strokeWidth={1} />
-            <text x={W - PAD.right + 8} y={geo.y(t)} dy="0.32em" fontSize={11} fill="var(--text-secondary)">
+            <line x1={PAD.left} x2={W - PAD.right} y1={geo.y(t)} y2={geo.y(t)} stroke={t === 0 ? "var(--text-tertiary)" : "var(--grid)"} strokeWidth={1} />
+            <text x={W - PAD.right + 10} y={geo.y(t)} dy="0.32em" fontSize={11} fill="var(--text-tertiary)">
               {fmt(t, 0)}
             </text>
           </g>
         ))}
         {geo.xTicks.map((i) => (
-          <text key={i} x={geo.xLeft(i) + geo.barW / 2} y={H - 8} fontSize={11} textAnchor="middle" fill="var(--text-secondary)">
+          <text key={i} x={geo.xLeft(i) + geo.barW / 2} y={H - 8} fontSize={11} textAnchor="middle" fill="var(--text-tertiary)">
             {dates[i].slice(2, 7).replace("-", "/")}
           </text>
         ))}
@@ -87,7 +87,7 @@ export default function DivergingBars({ dates, values, height = 220, renderToolt
             key={dates[i]}
             d={barPath(i)}
             fill={v >= 0 ? "var(--up)" : "var(--down)"}
-            opacity={hover === null || hover === i ? 1 : 0.45}
+            opacity={hover === null || hover === i ? 0.9 : 0.3}
           />
         ))}
       </svg>

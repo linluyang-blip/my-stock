@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import DivergingBars from "./DivergingBars";
 import LineChart from "./LineChart";
+import Alert from "./Alert";
 import { fmt, signColor } from "./chartUtils";
 
 type Inst = { date: string; foreign: number; trust: number; dealer: number; total: number };
@@ -36,8 +37,16 @@ export default function ChipsPanel({ code }: { code: string }) {
       .catch((e) => setErr(e.message));
   }, [code]);
 
-  if (err) return <p className="text-sm text-[var(--down)]">⚠ {err}</p>;
-  if (!data) return <div className="h-72 animate-pulse rounded-lg bg-[var(--grid)]" />;
+  if (err) return <Alert>{err}</Alert>;
+  if (!data)
+    return (
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {Array.from({ length: 4 }, (_, i) => <div key={i} className="skeleton h-[84px]" />)}
+        </div>
+        <div className="skeleton h-56" />
+      </div>
+    );
 
   const inst = data.institutional;
   const lastInst = inst[inst.length - 1];
@@ -47,23 +56,19 @@ export default function ChipsPanel({ code }: { code: string }) {
   const firstHold = data.foreignHolding[0];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       {/* 三大法人 */}
       <div>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-medium text-[var(--text-primary)]">三大法人買賣超</h3>
-          <div className="flex gap-1 rounded-lg bg-[var(--grid)] p-1" role="tablist" aria-label="法人類別">
+          <h3 className="font-semibold text-[var(--text-primary)]">三大法人買賣超</h3>
+          <div className="seg" role="tablist" aria-label="法人類別">
             {INVESTORS.map((v) => (
               <button
                 key={v.key}
                 role="tab"
                 aria-selected={who === v.key}
                 onClick={() => setWho(v.key)}
-                className={`rounded-md px-3 py-1 text-sm transition-colors ${
-                  who === v.key
-                    ? "bg-[var(--surface-1)] font-medium text-[var(--text-primary)] shadow-sm"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
+                className="seg-btn"
               >
                 {v.label}
               </button>
@@ -72,15 +77,23 @@ export default function ChipsPanel({ code }: { code: string }) {
         </div>
 
         {lastInst && (
-          <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {INVESTORS.map((v) => (
-              <div key={v.key} className={`rounded-xl border p-3 ${who === v.key ? "border-[var(--series-1)]" : "border-[var(--grid)]"}`}>
-                <div className="text-xs text-[var(--text-secondary)]">{v.label}・{lastInst.date.slice(5)}</div>
-                <div className={`mt-1 text-lg font-semibold tabular-nums ${signColor(lastInst[v.key])}`}>{lots(lastInst[v.key])}</div>
-                <div className="mt-0.5 text-xs tabular-nums text-[var(--text-secondary)]">
+              <button
+                key={v.key}
+                onClick={() => setWho(v.key)}
+                className={`rounded-2xl border p-3.5 text-left transition-all ${
+                  who === v.key
+                    ? "border-[var(--series-1)] bg-[var(--series-1-soft)]"
+                    : "border-[var(--line)] bg-[var(--surface-2)] hover:border-[var(--text-tertiary)]"
+                }`}
+              >
+                <div className="text-[11px] text-[var(--text-tertiary)]">{v.label}・{lastInst.date.slice(5)}</div>
+                <div className={`mt-1 text-lg font-semibold tracking-tight tabular-nums ${signColor(lastInst[v.key])}`}>{lots(lastInst[v.key])}</div>
+                <div className="mt-0.5 text-[11px] tabular-nums text-[var(--text-tertiary)]">
                   近5日 <span className={signColor(sumLast(inst, v.key, 5))}>{lots(sumLast(inst, v.key, 5))}</span>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         )}
@@ -100,11 +113,11 @@ export default function ChipsPanel({ code }: { code: string }) {
             </div>
           )}
         />
-        <p className="mt-1 text-xs text-[var(--text-secondary)]">零軸以上為買超、以下為賣超，單位：張</p>
+        <p className="mt-2 text-[11px] text-[var(--text-tertiary)]">零軸以上為買超、以下為賣超，單位：張</p>
       </div>
 
       {/* 融資、融券、外資持股：尺度不同，分成三張小圖，不共用 y 軸 */}
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-3">
         {[
           {
             title: "融資餘額",
@@ -133,21 +146,21 @@ export default function ChipsPanel({ code }: { code: string }) {
         ].map((c) => {
           const diff = c.last !== undefined && c.first !== undefined ? c.last - c.first : 0;
           return (
-            <div key={c.title}>
-              <h3 className="text-sm text-[var(--text-secondary)]">{c.title}</h3>
+            <div key={c.title} className="rounded-2xl border border-[var(--line)] bg-[var(--surface-2)]/60 p-4">
+              <h3 className="text-xs text-[var(--text-tertiary)]">{c.title}</h3>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-xl font-semibold tabular-nums text-[var(--text-primary)]">
+                <span className="text-xl font-semibold tracking-tight tabular-nums text-[var(--text-primary)]">
                   {c.last !== undefined ? c.f(c.last) : "—"}
                   <span className="ml-0.5 text-sm font-normal text-[var(--text-secondary)]">{c.unit}</span>
                 </span>
-                <span className="text-xs tabular-nums text-[var(--text-secondary)]">
+                <span className={`text-[11px] tabular-nums ${signColor(diff)}`}>
                   3個月 {diff > 0 ? "+" : ""}{c.f(diff)}
                 </span>
               </div>
               <LineChart
                 points={c.pts}
-                height={200}
-                width={340}
+                height={180}
+                width={270}
                 area={false}
                 yFormat={c.f}
                 ariaLabel={`${c.title}走勢`}

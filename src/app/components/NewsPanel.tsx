@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Alert from "./Alert";
 
 type NewsItem = { title: string; link: string; pubDate: string; summary: string };
 
@@ -35,9 +36,10 @@ export default function NewsPanel({ code, name }: { code: string; name: string }
 
   return (
     <div className="flex h-full flex-col">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-medium text-[var(--text-primary)]">{name}・相關新聞</h2>
-        <label className="flex cursor-pointer items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+      <p className="eyebrow">News</p>
+      <div className="mb-4 mt-1 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">{name}・相關新聞</h2>
+        <label className="flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--line)] px-2.5 py-1 text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--text-tertiary)] has-[:checked]:border-[var(--series-1)] has-[:checked]:bg-[var(--series-1-soft)] has-[:checked]:text-[var(--series-1)]">
           <input
             type="checkbox"
             checked={onlyMentioned}
@@ -49,37 +51,37 @@ export default function NewsPanel({ code, name }: { code: string; name: string }
       </div>
 
       {err ? (
-        <p className="text-sm text-[var(--down)]">⚠ {err}</p>
+        <Alert>{err}</Alert>
       ) : !items ? (
         <div className="space-y-3">
           {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="h-14 animate-pulse rounded-lg bg-[var(--grid)]" />
+            <div key={i} className="skeleton h-16" />
           ))}
         </div>
       ) : shown.length === 0 ? (
         <p className="text-sm text-[var(--text-secondary)]">目前沒有{onlyMentioned ? `標題提到${name}的` : ""}新聞</p>
       ) : (
-        <ul className="-mx-2 min-h-0 flex-1 divide-y divide-[var(--grid)] overflow-y-auto lg:max-h-[640px]">
+        <ul className="-mx-2 min-h-0 flex-1 space-y-0.5 overflow-y-auto pr-1 lg:max-h-[680px]">
           {shown.map((n) => (
             <li key={n.link}>
               <a
                 href={n.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block rounded-lg px-2 py-2.5 transition-colors hover:bg-[var(--grid)]/60"
+                className="group/news block rounded-xl px-3 py-3 transition-colors hover:bg-[var(--surface-2)]"
               >
-                <div className="text-sm font-medium leading-snug text-[var(--text-primary)]">
+                <div className="text-sm font-medium leading-snug text-[var(--text-primary)] transition-colors group-hover/news:text-[var(--series-1)]">
                   {mentions(n) && <span className="mr-1.5 inline-block size-1.5 translate-y-[-2px] rounded-full bg-[var(--series-1)]" aria-label="標題提到此股" />}
                   {n.title}
                 </div>
                 {n.summary && <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">{n.summary}</p>}
-                <div className="mt-1 text-[11px] text-[var(--text-secondary)]">{timeAgo(n.pubDate)}</div>
+                <div className="mt-1.5 text-[11px] text-[var(--text-tertiary)]">{timeAgo(n.pubDate)}</div>
               </a>
             </li>
           ))}
         </ul>
       )}
-      <p className="mt-3 text-[11px] text-[var(--text-secondary)]">來源：Yahoo 股市 RSS・藍點表示標題提到{name}</p>
+      <p className="mt-3 text-[11px] text-[var(--text-tertiary)]">來源：Yahoo 股市 RSS・藍點表示標題提到{name}</p>
     </div>
   );
 }
